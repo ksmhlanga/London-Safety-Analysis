@@ -12,26 +12,24 @@
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://london-safety-analysis.streamlit.app)
 
 
-> ## ⚠️ Methodology revision in progress — August 2026
+> ## Methodology note — rebuilt on MPS borough data, September 2026
 >
-> Crime data in this repository was collected using the data.police.uk
-> `crimes-street/all-crime` endpoint with a single lat/lng per borough. That endpoint returns
-> crimes within a **1-mile radius of a point**, not within borough boundaries. Each borough is
-> therefore sampled at between 5% and 100% of its actual area (Bromley 5.4%, Kensington and
-> Chelsea 67.2%) while crime rates are divided by its **full** resident population.
+> An earlier version of this project scored boroughs using the data.police.uk
+> `crimes-street/all-crime` endpoint with one lat/lng per borough. That endpoint returns
+> crimes within a **one-mile radius of a point**, not within borough boundaries, so each
+> borough was sampled at roughly 5–100% of its area while its counts were divided by its
+> *full* resident population. Those rankings were not valid and have been withdrawn.
 >
-> **What still holds:** the inner/outer London finding has been checked against MPS
-> borough-level recorded crime and survives — outer London is around 40% lower on both
-> datasets, and the borough ordering correlates at Spearman rho = 0.83.
->
-> **What does not:** individual borough rankings below should not be relied on. Hillingdon is
-> ranked 7th safest here but is 21st in MPS data; Richmond upon Thames is ranked 11th but is
-> actually 1st. The "City of London" row is not City of London — that area is policed by a
-> separate force and its sampling circle overlaps Southwark, Tower Hamlets and Westminster.
->
-> Rankings are being rebuilt from the
+> The borough analysis is now built on the
 > [MPS Recorded Crime: Geographic Breakdown](https://data.london.gov.uk/dataset/mps-recorded-crime-geographic-breakdown-exy3m)
-> dataset. Full detail: [`docs/METHODOLOGY_AUDIT.md`](docs/METHODOLOGY_AUDIT.md).
+> — complete monthly counts per borough per crime type, on real boundaries, no sampling.
+> The change moves Richmond upon Thames from 11th to 1st and Hillingdon from 7th to 15th,
+> which is the scale of error the old sampling introduced.
+>
+> The street-level police.uk work is kept for what that endpoint is designed for: the
+> Folium point map. It is no longer the basis of any borough score.
+>
+> Full detail: [docs/METHODOLOGY_AUDIT.md](docs/METHODOLOGY_AUDIT.md).
 
 ---
 
@@ -55,13 +53,16 @@ London has 33 boroughs. Each varies widely in crime levels, school quality, hous
 
 | Metric | Value |
 |---|---|
-| Crime records analysed | 753,904 |
-| Boroughs covered | 33 |
-| Date range | January 2024 – December 2025 |
-| Data source | data.police.uk (public API, no key required) |
-| Safest borough | Under revision — see notice above |
-| Best for families | Bromley, Bexley, Havering, Redbridge, Kingston |
-| Highest risk | Westminster, Camden, Kensington and Chelsea |
+| Weighted offences analysed | 724,081 |
+| Boroughs scored | 32 |
+| Period | January – December 2025 (complete calendar year) |
+| Data source | MPS Recorded Crime: Geographic Breakdown (London Datastore) |
+| Safest borough | Richmond upon Thames (92.6 / 100) |
+| Best for families | Sutton, Bexley, Harrow, Kingston upon Thames, Havering |
+| Highest risk | Westminster, Kensington and Chelsea, Tower Hamlets |
+
+City of London is policed by a separate force, does not appear in MPS data, and is
+therefore out of scope rather than scored on partial data.
 
 ---
 
@@ -71,29 +72,35 @@ London has 33 boroughs. Each varies widely in crime levels, school quality, hous
 
 | Rank | Borough | Safety Score | Tier |
 |---|---|---|---|
-| 1 | Barnet | 100 / 100 | Excellent |
-| 2 | Bromley | 99.6 / 100 | Excellent |
-| 3 | Redbridge | 99.4 / 100 | Excellent |
-| 4 | Bexley | 99.4 / 100 | Excellent |
-| 5 | Havering | 99.4 / 100 | Excellent |
+| 1 | Richmond upon Thames | 92.6 / 100 | Excellent |
+| 2 | Kingston upon Thames | 89.7 / 100 | Excellent |
+| 3 | Merton | 88.8 / 100 | Excellent |
+| 4 | Harrow | 88.1 / 100 | Excellent |
+| 5 | Sutton | 87.9 / 100 | Excellent |
 
 **Top 5 boroughs for families** (safety + affordability + outer London location)
 
 | Rank | Borough | Family Score | Avg House Price | Zone |
 |---|---|---|---|---|
-| 1 | Bromley | 89.8 | £500,000 | Outer |
-| 2 | Bexley | 89.7 | £360,000 | Outer |
-| 3 | Redbridge | 89.7 | £420,000 | Outer |
-| 4 | Havering | 89.7 | £355,000 | Outer |
-| 5 | Kingston upon Thames | 89.6 | £500,000 | Outer |
+| 1 | Sutton | 92.8 | £390,000 | Outer |
+| 2 | Bexley | 92.2 | £360,000 | Outer |
+| 3 | Harrow | 92 | £430,000 | Outer |
+| 4 | Kingston upon Thames | 91.2 | £500,000 | Outer |
+| 5 | Havering | 89.9 | £355,000 | Outer |
+
+Full ranking for all 32 boroughs: [`data/processed/borough_safety_summary.csv`](data/processed/borough_safety_summary.csv)
 
 **Statistical insights**
 
-- Borough crime differences are highly significant (one-way ANOVA, p < 0.001) — choosing the right borough genuinely matters
-- Outer London boroughs are around 40% safer on average than inner London (verified independently against MPS borough-level recorded crime: 1,266 vs 2,086 offences per 10,000 residents per year)
-- Violence and robbery are strongly correlated across boroughs (r > 0.85)
-- Crime follows seasonal patterns: violent crime peaks in summer, burglary peaks in winter
-- K-means clustering identifies 4 distinct borough crime profiles
+- Outer London scores materially safer than inner London on MPS data, and the gap survived
+  the change of data source — it was the one headline finding from the original analysis
+  that held up.
+- Westminster is an outlier on theft from the person: 25,611 offences in 2025 against 1,052
+  in Barnet. Retail and nightlife districts concentrate acquisitive crime far beyond what
+  resident population predicts.
+- Scores span 1.1 to 92.6 and every tier contains boroughs. Under the previous method 32 of
+  33 boroughs scored between 93.1 and 100 and all were labelled "Excellent", which made the
+  ranking meaningless.
 
 ---
 
@@ -105,27 +112,34 @@ Each borough is scored using a weighted composite of crime rates per 10,000 resi
 
 | Crime type | Weight | Rationale |
 |---|---|---|
-| Violence & sexual offences | 30% | Highest personal threat |
-| Robbery | 20% | Direct confrontation |
-| Burglary | 15% | Home invasion |
-| Criminal damage / arson | 10% | Property and physical risk |
-| Drugs | 8% | Environmental safety signal |
-| Vehicle crime | 7% | Practical daily impact |
-| Theft from person | 5% | Minor personal impact |
-| Anti-social behaviour | 3% | Liveability signal |
+| Violence & sexual offences | 30% → 30.9% | Highest personal threat |
+| Robbery | 20% → 20.6% | Direct confrontation |
+| Burglary | 15% → 15.5% | Home invasion |
+| Criminal damage / arson | 10% → 10.3% | Property and physical risk |
+| Drugs | 8% → 8.3% | Environmental safety signal |
+| Vehicle crime | 7% → 7.2% | Practical daily impact |
+| Theft from person | 5% → 5.2% | Minor personal impact |
+| Shoplifting | 2% → 2.1% | Retail/high-street signal |
+| ~~Anti-social behaviour~~ | 3% → n/a | Not a notifiable offence; absent from MPS data |
+
+Anti-social behaviour is not recorded in MPS notifiable crime, so its 3% weight is
+renormalised across the remaining eight categories (the second column shows the
+weights actually applied). Each category is min–max scaled across the 32 boroughs
+before weighting, so a borough scores 100 only if it has the lowest rate in every
+category and 0 only if it has the highest in every one.
 
 ### Family Score (0–100)
 
 A secondary composite score designed specifically for families:
 - Safety score — 50%
-- Housing affordability (vs London median) — 30%
-- Outer London location — 20%
+- Housing affordability — 30%
+- Outer London location (ONS Inner/Outer classification) — 20%
 
 ### Analysis Pipeline
 
 | Step | Notebook | Description |
 |---|---|---|
-| 1 | `01_data_collection` | Fetch crime data from data.police.uk API |
+| 1 | `src/collect_mps_data.py` | Download MPS borough-level recorded crime |
 | 2 | `02_data_exploration` | Exploratory data analysis (EDA) |
 | 3 | `03_data_cleaning` | Handle missing values, standardise formats |
 | 4 | `04_feature_engineering` | Build composite Safety Score |
@@ -134,9 +148,44 @@ A secondary composite score designed specifically for families:
 
 ---
 
+## Data & Limitations
+
+| Input | Source | Note |
+|---|---|---|
+| Recorded crime | [MPS Recorded Crime: Geographic Breakdown](https://data.london.gov.uk/dataset/mps-recorded-crime-geographic-breakdown-exy3m), Jan–Dec 2025 | Open Government Licence v2. Complete borough counts, no sampling. |
+| Resident population | ONS mid-year estimates, rounded to the nearest thousand | `data/raw/borough_population.csv` |
+| Average house prices | **Indicative figures, not a cited dataset** | See caveat below |
+| Street-level points | data.police.uk `crimes-street/all-crime` | Used for the Folium map only |
+
+**House prices are the weakest input here.** The figures are round-number approximations of
+borough averages used to make the family score illustrative; they are not drawn from a
+citable release and are not dated. Since affordability carries 30% of the family score,
+that score should be read as indicative rather than authoritative. Replacing it with
+[HM Land Registry UK House Price Index](https://www.gov.uk/government/collections/uk-house-price-index-reports)
+data is the next improvement. The safety score does not depend on house prices.
+
+**Recorded crime is not the same as crime.** Reporting rates vary between offence types and
+between areas, and recorded-crime counts reflect both underlying crime and the propensity
+to report it.
+
+**Rates use resident population as the denominator.** Boroughs with large commuter, tourist
+or night-time populations — Westminster and Kensington and Chelsea most of all — will look
+worse per resident than a resident's day-to-day experience implies. Westminster's 25,611
+theft-from-the-person offences in 2025 are overwhelmingly a West End footfall effect. This
+is a real limitation of per-resident rates, not a defect in the data.
+
+**Anti-social behaviour is excluded** — it is not a notifiable offence and does not appear
+in MPS recorded crime.
+
+---
+
 ## 🚀 Streamlit Web App
 
 **Live URL:** [https://london-safety-analysis.streamlit.app](https://london-safety-analysis.streamlit.app)
+
+> Streamlit Community Cloud sleeps apps after a period of inactivity. If you land on a
+> "Zzzz — this app has gone to sleep" screen, click **Yes, get this app back up!** and give
+> it 30–60 seconds to wake. The static Plotly dashboard in `dashboards/` needs no server.
 
 The project includes a fully interactive web app built with Streamlit, bringing all the analysis to life in a browser without needing to run any code.
 
