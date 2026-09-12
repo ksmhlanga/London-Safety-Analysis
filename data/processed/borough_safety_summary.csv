@@ -1,34 +1,37 @@
-borough,safety_score,family_score,house_price_k,outer_london,tier,danger_index,rank
-Barnet,100.0,88.9,570,True,Excellent,0.0,1
-Bromley,99.6,89.8,500,True,Excellent,0.37,2
-Redbridge,99.4,89.7,420,True,Excellent,0.63,3
-Bexley,99.4,89.7,360,True,Excellent,0.6,4
-Havering,99.4,89.7,355,True,Excellent,0.59,5
-Sutton,99.3,89.6,390,True,Excellent,0.72,6
-Hillingdon,99.3,89.6,430,True,Excellent,0.72,7
-Wandsworth,99.3,72.6,680,False,Excellent,0.73,8
-Harrow,99.2,89.6,430,True,Excellent,0.79,9
-Ealing,99.2,89.6,530,True,Excellent,0.78,10
-Enfield,99.2,89.6,430,True,Excellent,0.82,11
-Richmond upon Thames,99.1,78.1,760,True,Excellent,0.92,12
-Kingston upon Thames,99.1,89.6,500,True,Excellent,0.94,13
-Greenwich,99.0,89.5,450,True,Excellent,1.02,14
-Hounslow,98.9,89.4,480,True,Excellent,1.08,15
-Croydon,98.8,89.4,390,True,Excellent,1.19,16
-Waltham Forest,98.6,89.3,470,True,Excellent,1.44,17
-Brent,98.6,89.3,510,True,Excellent,1.38,18
-Lewisham,98.5,79.2,460,False,Excellent,1.49,19
-Newham,98.4,89.2,400,True,Excellent,1.64,20
-Merton,98.4,89.2,540,True,Excellent,1.58,21
-Barking and Dagenham,97.8,88.9,340,True,Excellent,2.18,22
-Tower Hamlets,97.7,78.3,560,False,Excellent,2.28,23
-Southwark,97.6,73.3,650,False,Excellent,2.36,24
-Haringey,97.4,76.0,600,False,Excellent,2.61,25
-Lambeth,97.4,76.0,600,False,Excellent,2.58,26
-Islington,97.2,66.1,780,False,Excellent,2.83,27
-Hackney,97.1,71.5,680,False,Excellent,2.92,28
-Hammersmith and Fulham,96.9,62.1,850,False,Excellent,3.09,29
-Camden,95.8,62.6,830,False,Excellent,4.25,30
-Kensington and Chelsea,95.5,47.8,1650,False,Excellent,4.47,31
-Westminster,93.1,46.6,1100,False,Excellent,6.86,32
-City of London,0.0,10.9,900,False,High Risk,100.0,33
+# London borough safety ranking — rebuilt from MPS Recorded Crime: Geographic Breakdown
+# Period: January-December 2025. 724,081 weighted offences across 32 boroughs.
+# City of London excluded: policed by a separate force, absent from MPS data.
+# Anti-social behaviour excluded: not a notifiable offence. Weights renormalised.
+rank,borough,safety_score,family_score,house_price_k,outer_london,tier
+1,Richmond upon Thames,92.6,86.7,760,True,Excellent
+2,Kingston upon Thames,89.7,91.2,500,True,Excellent
+3,Merton,88.8,89.8,540,True,Excellent
+4,Harrow,88.1,92,430,True,Excellent
+5,Sutton,87.9,92.8,390,True,Excellent
+6,Bexley,85.3,92.2,360,True,Excellent
+7,Barnet,82.9,86.2,570,True,Good
+8,Bromley,81.9,87.3,500,True,Good
+9,Wandsworth,80.8,62.6,680,False,Good
+10,Havering,80.4,89.9,355,True,Good
+11,Redbridge,77.7,87,420,True,Good
+12,Waltham Forest,76,85,470,True,Good
+13,Enfield,70.4,83.1,430,True,Moderate
+14,Croydon,67.5,82.6,390,True,Moderate
+15,Hillingdon,67,81.4,430,True,Moderate
+16,Ealing,65.5,78.4,530,True,Moderate
+17,Brent,65,78.6,510,True,Moderate
+18,Hounslow,64.2,78.9,480,True,Elevated
+19,Greenwich,63.8,79.4,450,True,Elevated
+20,Lewisham,62.2,58.4,460,False,Elevated
+21,Newham,61.6,59.4,400,False,Elevated
+22,Lambeth,61.4,54.7,600,False,Elevated
+23,Barking and Dagenham,61,80.5,340,True,Elevated
+24,Haringey,59.1,53.6,600,False,Elevated
+25,Hackney,58.7,51.6,680,False,Elevated
+26,Hammersmith and Fulham,57.1,46.9,850,False,Elevated
+27,Camden,55.6,46.6,830,False,Elevated
+28,Islington,54.3,47.1,780,False,Elevated
+29,Southwark,54.1,50,650,False,Elevated
+30,Tower Hamlets,53.1,51.5,560,False,Elevated
+31,Kensington and Chelsea,49.4,24.7,1650,False,High Risk
+32,Westminster,1.1,13.1,1100,False,High Risk
